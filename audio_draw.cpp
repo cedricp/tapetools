@@ -1,6 +1,8 @@
 #define _USE_MATH_DEFINES
 #include "main_widget.h"
 #include "lcd_display.h"
+#include "speed_deviation_widget.h"
+#include "wow_flutter_widget.h"
 #include <spline.h>
 
 void TextCenter(const char* text, ...) {
@@ -377,7 +379,7 @@ void AudioToolWindow::draw_wow_flutter_widget(int channelcount, int current_samp
     float ref_frequency = 3150;
     static bool iq_view = false;
     static float iq_separation = 0.f;
-    
+
     ImGui::BeginChild("ChildWF", ImVec2(0, -1), ImGuiChildFlags_Border | ImGuiChildFlags_AutoResizeY | ImGuiChildFlags_AutoResizeX | ImGuiWindowFlags_None);
 
     ImGui::BeginChild("ChildFFTControl", ImVec2(0, 0.0f), ImGuiChildFlags_Border | ImGuiChildFlags_AutoResizeY | ImGuiChildFlags_AutoResizeX | ImGuiWindowFlags_None);
@@ -576,6 +578,27 @@ void AudioToolWindow::draw_wow_flutter_widget(int channelcount, int current_samp
         ImPlot::EndPlot();
     }
     ImGui::EndChild();
+
+    static WowFlutterRange current_range = WowFlutterRange::Range_0_5;
+    const float speed_dev_percent = (m_wow_mean / ref_frequency) * 100.;
+    const float wow_percent = (m_wow_peak_detection / (ref_frequency + m_wow_mean)) * 100.;
+
+    ImGui::SetNextWindowSize(ImVec2(0.0f, 0.0f), ImGuiCond_FirstUseEver);
+    ImGui::Begin("Analog Wow And Flutter", nullptr, ImGuiWindowFlags_AlwaysAutoResize);
+    ImGui::BeginChild("Wowfchild", ImVec2(0.0f, 0.0f), ImGuiChildFlags_AutoResizeX | ImGuiChildFlags_AutoResizeY);
+    DrawWowFlutterMeter("##WowFlutter", m_wf_wrms_percent, current_range, ImVec2(400.0f, 240.0f));
+    ImGui::SameLine(0.0f, 8.0f);
+    DrawSpeedDeviationMeter("##SpeedMeter", speed_dev_percent, ref_frequency, ImVec2(400.0f, 240.0f));
+    ImGui::Spacing();
+    ImGui::Text("Weighted RMS");
+    ImGui::SameLine(0.0f, 32.f);
+    if (ImGui::RadioButton("0.1%", current_range == WowFlutterRange::Range_0_1)) current_range = WowFlutterRange::Range_0_1;
+    ImGui::SameLine();
+    if (ImGui::RadioButton("0.5%", current_range == WowFlutterRange::Range_0_5)) current_range = WowFlutterRange::Range_0_5;
+    ImGui::SameLine();
+    if (ImGui::RadioButton("1.0%", current_range == WowFlutterRange::Range_1_0)) current_range = WowFlutterRange::Range_1_0;
+    ImGui::EndChild();
+    ImGui::End();
 }
 
 void AudioToolWindow::draw_voltmeter_widget(int channelcount)
@@ -763,8 +786,8 @@ void AudioToolWindow::draw_channels_phase_widget(int plotheight)
             ImPlot::PlotLine("L/R phase", &m_phase_time[0], &m_phase_history[0], m_phase_time.size());
             ImPlot::SetAxes(ImAxis_X1, ImAxis_Y2);
             ImPlot::PlotLine("Amplitude diff", &m_phase_time[0], &m_lrdiff_history[0], m_phase_time.size());
-            ImPlot::EndPlot();
         }
+        ImPlot::EndPlot();
     }
 }
 

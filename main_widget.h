@@ -82,6 +82,8 @@ class AudioToolWindow : public Widget
     int m_out_sample_rate_idx = 0;
     int m_wow_flutter_capture_size = 0;
     bool m_show_wf_fft_view = false;
+    double m_wf_din_peak_percent;
+    double m_wf_wrms_percent;
 
     bool m_sound_setup_open = false;
     bool m_compute_channel_phase = false;

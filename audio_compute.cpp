@@ -70,7 +70,7 @@ void AudioToolWindow::detect_periods(){
     {
         double current = audio_data[i];
         
-        if (previous < 0 && current > 0)
+        if (previous <= 0 && current > 0)
         {
             double a[2] = {timestep * ((double)i-1.), previous};
             double b[2] = {timestep * (double)i, current};

@@ -11,9 +11,11 @@ WowAndFluterThread::WowAndFluterThread(AudioToolWindow& mainwin, int ref_frequen
     m_reference_frequency(ref_frequency), m_mutex(mainwin.m_wow_data_mutex), m_wow_mean(mainwin.m_wow_mean),
     m_wowfftplan(mainwin.m_fftplanwow), m_wow_fftdrawout(mainwin.m_fftdrawwow), m_wow_complex_fftout(mainwin.m_wow_complex_out),
     m_wow_fftwowdrawfreqs(mainwin.m_fftwowdrawfreqs), m_signal_i(mainwin.m_signal_i), m_signal_q(mainwin.m_signal_q), m_time(mainwin.m_wf_compute_time),
-    m_compute_fft(mainwin.m_show_wf_fft_view)
+    m_compute_fft(mainwin.m_show_wf_fft_view), m_wf_din_peak_percent(mainwin.m_wf_din_peak_percent), m_wf_wrms_percent(mainwin.m_wf_wrms_percent)
 {
     m_filter_freq = mainwin.m_wf_filter_freq_combo < filter_mapping.size() ? filter_mapping[mainwin.m_wf_filter_freq_combo] : 0;
+    double decimated_samplerate = static_cast<double>(m_samplerate) / static_cast<double>(m_decimation);
+    m_din_weighting.init(decimated_samplerate);
 }
 
 WowAndFluterThread::~WowAndFluterThread()
@@ -111,6 +113,47 @@ void WowAndFluterThread::entry()
         double peak_minus = fabs(mean - min_dev);
         m_wow_peak = peak_plus > peak_minus ? peak_plus : peak_minus;
         m_wow_mean = mean;
+
+        {
+            // Weighted RMS compute
+            double decimated_samplerate = static_cast<double>(m_samplerate) / static_cast<double>(m_decimation);
+            int settle_idx = decimated_size / 5; // 1.0 seconde de stabilisation sur 5s
+
+            m_wow_flutter_data[0] = m_wow_flutter_data[1];
+            m_din_weighting.reset();
+
+            // Moyenne sur la zone stable pour centrer le signal et récupérer la dérive de vitesse
+            double sum_hz = 0.0;
+            for (int i = settle_idx; i < decimated_size; ++i) {
+                sum_hz += m_wow_flutter_data[i];
+            }
+            double mean_drift_hz = sum_hz / static_cast<double>(decimated_size - settle_idx);
+
+            // Pondération DIN / JIS
+            double max_din_qp = 0.0;
+            double sum_weighted_sq = 0.0;
+            int valid_samples = 0;
+
+            for (int i = 1; i < decimated_size; ++i)
+            {
+                double inst_dev_percent = ((m_wow_flutter_data[i] - mean_drift_hz) / m_reference_frequency) * 100.0;
+                double current_qp = m_din_weighting.processSample(inst_dev_percent, WowFlutterAnalyzer::DetectorMode::QuasiPeak_DIN);
+
+                if (i >= settle_idx)
+                {
+                    double w = m_din_weighting.getLastWeightedSample();
+                    sum_weighted_sq += w * w;
+                    if (current_qp > max_din_qp) {
+                        max_din_qp = current_qp;
+                    }
+                    valid_samples++;
+                }
+            }
+
+            m_wf_din_peak_percent = max_din_qp;
+            m_wf_wrms_percent     = (valid_samples > 0) ? std::sqrt(sum_weighted_sq / valid_samples) : 0.0;
+            m_din_weighting.reset();
+        }
 
         // Process FFT compute of the W&F data
         if (m_compute_fft)

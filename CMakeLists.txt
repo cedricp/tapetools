@@ -54,7 +54,7 @@ if (WITH_RTLSDR)
     add_subdirectory(libsdr)
 endif()
 
-set(CPP_FILES main.cpp audio_draw.cpp audio_compute.cpp main_widget.cpp wow_flutter_thread.cpp)
+set(CPP_FILES main.cpp audio_draw.cpp audio_compute.cpp main_widget.cpp wow_flutter_thread.cpp widget_utils.cpp)
 
 if (WITH_RTLSDR)
     set(RTL_LIBS rtlsdr_static)

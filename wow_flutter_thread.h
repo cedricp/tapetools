@@ -6,6 +6,7 @@
 #include <Dsp.h>
 #include <thread.h>
 #include "main_widget.h"
+#include "wow_flutter_weight.h"
 
 class WowAndFluterThread : public ASyncTask
 {
@@ -24,6 +25,8 @@ class WowAndFluterThread : public ASyncTask
     float m_filter_freq;
     int   m_decimation;
     const bool &m_compute_fft;
+    double &m_wf_wrms_percent;
+    double &m_wf_din_peak_percent;
 
     const fftw_plan& m_wowfftplan;
     std::vector<double>& m_wow_fftdrawout;
@@ -41,5 +44,6 @@ public:
     ~WowAndFluterThread();
 
 private:
+    WowFlutterAnalyzer m_din_weighting;
     void entry() override;
 };
