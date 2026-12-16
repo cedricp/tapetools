@@ -93,6 +93,7 @@ public:
         unweighted_dc_block_.reset();
         rms_sq_ = 0.0;
         qp_env_ = 0.0;
+        last_weighted_ = 0.0;
     }
 
     // Traite un échantillon de déviation brute en % : ((f_inst - f_ref) / f_ref) * 100.0

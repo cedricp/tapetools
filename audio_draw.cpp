@@ -579,24 +579,24 @@ void AudioToolWindow::draw_wow_flutter_widget(int channelcount, int current_samp
     }
     ImGui::EndChild();
 
-    static WowFlutterRange current_range = WowFlutterRange::Range_0_5;
+    static Wow_flutter_range current_range = Wow_flutter_range::Range_0_5;
     const float speed_dev_percent = (m_wow_mean / ref_frequency) * 100.;
     const float wow_percent = (m_wow_peak_detection / (ref_frequency + m_wow_mean)) * 100.;
 
     ImGui::SetNextWindowSize(ImVec2(0.0f, 0.0f), ImGuiCond_FirstUseEver);
     ImGui::Begin("Analog Wow And Flutter", nullptr, ImGuiWindowFlags_AlwaysAutoResize);
-    ImGui::BeginChild("Wowfchild", ImVec2(0.0f, 0.0f), ImGuiChildFlags_AutoResizeX | ImGuiChildFlags_AutoResizeY);
-    DrawWowFlutterMeter("##WowFlutter", m_wf_wrms_percent, current_range, ImVec2(400.0f, 240.0f));
+    ImGui::BeginChild("Wowfchild", ImVec2(0.0f, 0.0f), ImGuiChildFlags_AutoResizeX | ImGuiChildFlags_AutoResizeY | ImGuiChildFlags_Border);
+    draw_wow_flutter_meter("##WowFlutter", m_wf_wrms_percent, current_range, ImVec2(400.0f, 240.0f));
     ImGui::SameLine(0.0f, 8.0f);
-    DrawSpeedDeviationMeter("##SpeedMeter", speed_dev_percent, ref_frequency, ImVec2(400.0f, 240.0f));
+    draw_speed_deviation_meter("##SpeedMeter", speed_dev_percent, ref_frequency, ImVec2(400.0f, 240.0f));
     ImGui::Spacing();
     ImGui::Text("Weighted RMS");
     ImGui::SameLine(0.0f, 32.f);
-    if (ImGui::RadioButton("0.1%", current_range == WowFlutterRange::Range_0_1)) current_range = WowFlutterRange::Range_0_1;
+    if (ImGui::RadioButton("0.1%", current_range == Wow_flutter_range::Range_0_1)) current_range = Wow_flutter_range::Range_0_1;
     ImGui::SameLine();
-    if (ImGui::RadioButton("0.5%", current_range == WowFlutterRange::Range_0_5)) current_range = WowFlutterRange::Range_0_5;
+    if (ImGui::RadioButton("0.5%", current_range == Wow_flutter_range::Range_0_5)) current_range = Wow_flutter_range::Range_0_5;
     ImGui::SameLine();
-    if (ImGui::RadioButton("1.0%", current_range == WowFlutterRange::Range_1_0)) current_range = WowFlutterRange::Range_1_0;
+    if (ImGui::RadioButton("1.0%", current_range == Wow_flutter_range::Range_1_0)) current_range = Wow_flutter_range::Range_1_0;
     ImGui::EndChild();
     ImGui::End();
 }

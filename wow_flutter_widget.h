@@ -5,18 +5,19 @@
 // Gemini AI generated meter
 
 // Enum pour les calibres du Nakamichi T-100 (0.1%, 0.5%, 1.0%)
-enum class WowFlutterRange {
+enum class Wow_flutter_range {
     Range_0_1 = 0, // Pleine échelle 0.1% (lit l'échelle 1.0 en divisant par 10)
     Range_0_5 = 1, // Pleine échelle 0.5% (échelle intérieure)
     Range_1_0 = 2  // Pleine échelle 1.0% (échelle extérieure)
 };
 
-void DrawWowFlutterMeter(
+void draw_wow_flutter_meter(
     const char* label,
     float wf_percent,
-    WowFlutterRange range = WowFlutterRange::Range_0_5,
+    Wow_flutter_range range = Wow_flutter_range::Range_0_5,
     ImVec2 size = ImVec2(420.0f, 220.0f)
-) {
+)
+{
     ImGui::BeginGroup();
 
     ImVec2 p_min = ImGui::GetCursorScreenPos();
@@ -60,6 +61,14 @@ void DrawWowFlutterMeter(
 
     draw_list->PushClipRect(face_min, face_max, true);
 
+    LedColorState state = LedColorState::Red;
+    if (wf_percent < 0.08f) {
+        state = LedColorState::Green;
+    } else if (wf_percent < 0.25f) {
+        state = LedColorState::Orange;
+    }
+    draw_led(draw_list, ImVec2(face_max.x - 30.0f * scale, face_min.y + 30.0f * scale), 8.0f * scale, state, 0.5f);
+
     // 2. Géométrie des deux arcs concentriques
     ImVec2 pivot(face_min.x + (face_max.x - face_min.x) * 0.5f, face_max.y + 8.0f * scale);
     float outer_arc_radius = (face_max.y - face_min.y) * 0.74f;
@@ -101,7 +110,7 @@ void DrawWowFlutterMeter(
 
             float text_radius = outer_arc_radius + tick_len + 11.5f * scale;
             ImVec2 text_pos(pivot.x + cos_a * text_radius, pivot.y + sin_a * text_radius);
-            AddTextRotated(draw_list, font, 13.5f * scale, text_pos, col_ink, num_buf, angle + IM_PI * 0.5f);
+            add_text_rotated(draw_list, font, 13.5f * scale, text_pos, col_ink, num_buf, angle + IM_PI * 0.5f);
         }
     }
 
@@ -129,7 +138,7 @@ void DrawWowFlutterMeter(
 
             float text_radius = inner_arc_radius - tick_len - 11.0f * scale;
             ImVec2 text_pos(pivot.x + cos_a * text_radius, pivot.y + sin_a * text_radius);
-            AddTextRotated(draw_list, font, 13.0f * scale, text_pos, col_ink, num_buf, angle + IM_PI * 0.5f);
+            add_text_rotated(draw_list, font, 13.0f * scale, text_pos, col_ink, num_buf, angle + IM_PI * 0.5f);
         }
     }
 
@@ -151,8 +160,8 @@ void DrawWowFlutterMeter(
 
     // 7. Calcul de la position de l'aiguille selon le calibre sélectionné
     float full_scale_val = 0.5f;
-    if (range == WowFlutterRange::Range_0_1) full_scale_val = 0.1f;
-    else if (range == WowFlutterRange::Range_1_0) full_scale_val = 1.0f;
+    if (range == Wow_flutter_range::Range_0_1) full_scale_val = 0.1f;
+    else if (range == Wow_flutter_range::Range_1_0) full_scale_val = 1.0f;
 
     // Normalisation [0.0 .. 1.05] avec légère butée mécanique au-delà de la pleine échelle
     float norm_val = std::clamp(wf_percent / full_scale_val, -0.03f, 1.04f);

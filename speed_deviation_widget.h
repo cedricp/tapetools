@@ -1,7 +1,10 @@
 #pragma once
 #include "widget_utils.h"
 
-void DrawSpeedDeviationMeter(const char* label, float deviation_percent, float frequency_hz, ImVec2 size = ImVec2(420.0f, 220.0f)) {
+void draw_speed_deviation_meter(const char* label, float deviation_percent, float frequency_hz, ImVec2 size = ImVec2(420.0f, 220.0f))
+{
+    //deviation_percent = g_needle.update(deviation_percent);
+
     ImGui::BeginGroup();
     
     ImVec2 p_min = ImGui::GetCursorScreenPos();
@@ -45,6 +48,15 @@ void DrawSpeedDeviationMeter(const char* label, float deviation_percent, float f
 
     // Clipping strict à l'intérieur du cadran pour l'aiguille et le pivot
     draw_list->PushClipRect(face_min, face_max, true);
+
+    LedColorState state = LedColorState::Red;
+    if (fabs(deviation_percent) < 0.5f) {
+        state = LedColorState::Green;
+    } else if (fabs(deviation_percent) < 1.f) {
+        state = LedColorState::Orange;
+    }
+    
+    draw_led(draw_list, ImVec2(face_max.x - 30.0f * scale, face_min.y + 30.0f * scale), 8.0f * scale, state, 0.5f);
 
     // 2. Géométrie de l'arc et du pivot
     // Le pivot est situé tout en bas au centre du cadran
@@ -92,7 +104,7 @@ void DrawSpeedDeviationMeter(const char* label, float deviation_percent, float f
             
             // Inclinaison du texte tangentielle à l'arc
             float text_rot = angle + IM_PI * 0.5f;
-            AddTextRotated(draw_list, font, 14.5f * scale, text_pos, col_ink, num_buf, text_rot);
+            add_text_rotated(draw_list, font, 14.5f * scale, text_pos, col_ink, num_buf, text_rot);
         }
     }
 

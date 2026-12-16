@@ -1,6 +1,14 @@
 #include "widget_utils.h"
 
-void AddTextRotated(ImDrawList* draw_list, ImFont* font, float font_size, ImVec2 pos, ImU32 col, const char* text, float angle_rad) {
+double get_time(void)
+{
+    struct timeval tv;
+    if (gettimeofday(&tv, nullptr) != 0)
+        return 0.0;
+    return static_cast<double>(tv.tv_sec) + static_cast<double>(tv.tv_usec) * 1e-6;
+}
+
+void add_text_rotated(ImDrawList* draw_list, ImFont* font, float font_size, ImVec2 pos, ImU32 col, const char* text, float angle_rad) {
     if (!text || !text[0]) return;
     
     const ImVec2 text_size = font->CalcTextSizeA(font_size, FLT_MAX, 0.0f, text);
